@@ -19,7 +19,7 @@
         "-",
         "."
     ],
-    "language": "en",
+    "language": "ar",
     "window_geometries": {},
     "shortcuts": {
         "save": "Ctrl+S",
@@ -39,11 +39,11 @@
     },
     "windows": {
         "menu": {
-            "w": 1536,
-            "h": 793,
+            "w": 1920,
+            "h": 1008,
             "x": 0,
-            "y": -7,
-            "maximized": true
+            "y": 0,
+            "maximized": false
         },
         "extractor": {
             "w": 650,
@@ -53,28 +53,28 @@
             "maximized": false
         },
         "viewer": {
-            "w": 1536,
-            "h": 793,
+            "w": 1920,
+            "h": 1008,
             "x": 0,
-            "y": -7,
+            "y": 0,
             "maximized": true
         },
         "cropper": {
-            "w": 1536,
-            "h": 793,
+            "w": 1920,
+            "h": 1008,
             "x": 0,
-            "y": -7,
-            "maximized": true
+            "y": 0,
+            "maximized": false
         },
         "telegram": {
-            "w": 1536,
-            "h": 793,
+            "w": 1920,
+            "h": 1008,
             "x": 0,
-            "y": -7,
-            "maximized": true
+            "y": 0,
+            "maximized": false
         }
     },
-    "tg_title_msg": "#نظرية_المخططات",
+    "tg_title_msg": "#المحاضرة_الثانية",
     "note_colors": [
         "#7030A0",
         "#1C6194",

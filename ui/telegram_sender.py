@@ -85,10 +85,36 @@ class TelegramWorker(QThread):
                 return p
         return None
 
+    def format_poll_question(self, quiz, idx):
+        """Build the poll question text using the real question number (idx).
+
+        Some banks store only a placeholder number (e.g. "1.") as the question
+        text because the actual statement is in the question image. In that
+        case the poll should be labelled with the current number ("6."), not
+        the stale/placeholder number. For text questions, keep the statement
+        but align its leading number with idx.
+        """
+        raw = str(quiz.get("question", "") or "").strip()
+        if not raw or re.fullmatch(r'\d+[\s\-.)]*', raw):
+            return f"{idx}."
+
+        match = re.match(r'^(\d+)(\s*[-.)]\s*)(.*)$', raw, re.DOTALL)
+        if match:
+            content = match.group(3).strip()
+            if not content:
+                return f"{idx}."
+            return f"{idx}{match.group(2)}{match.group(3)}"
+
+        return raw
+
     def escape_markdown(self, text):
         if not isinstance(text, str): return str(text)
-        escape_chars = r'_*[]()~`>#+-=|{}.!'
-        return re.sub(f'([{re.escape(escape_chars)}])', r'\\1', text)
+        # Backslash must be escaped too (MarkdownV2 treats it as an escape char).
+        escape_chars = '\\_*[]()~`>#+-=|{}.!'
+        # NOTE: the replacement must be a literal backslash followed by group 1
+        # (r'\\\1'), not r'\\1' which yields a literal "\1" and makes Telegram
+        # render the escaped symbol as the digit "1".
+        return re.sub(f'([{re.escape(escape_chars)}])', r'\\\1', text)
 
     def run(self):
         try:
@@ -198,7 +224,7 @@ class TelegramWorker(QThread):
                     
                     poll_data = {
                         "chat_id": chat_id,
-                        "question": quiz.get("question", "?") or "?",
+                        "question": self.format_poll_question(quiz, idx),
                         "options": json.dumps(options),
                         "is_anonymous": True,
                         "type": "quiz" if is_quiz else "regular",
@@ -258,7 +284,7 @@ class TelegramWorker(QThread):
             if not success:
                 self.error_signal.emit(f"Failed to send Q#{idx} after 5 retries. Stopped.")
                 self.stopped_at_signal.emit(idx)
-                self.is_running = False
+                self._stop_event.set()
                 return
             
             for _ in range(30):
@@ -336,7 +362,7 @@ class TelegramWorker(QThread):
                         
                         poll = Poll(
                             id=0,
-                            question=TextWithEntities(quiz.get("question", "?") or "?",[]),
+                            question=TextWithEntities(self.format_poll_question(quiz, idx),[]),
                             answers=answers,
                             closed=False,
                             public_voters=False,
